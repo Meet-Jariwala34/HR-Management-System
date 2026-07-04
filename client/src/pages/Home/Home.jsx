@@ -18,6 +18,21 @@ export default function Home() {
   // 1. New State for real database employees
   const [employees, setEmployees] = useState([]);
 
+  const toggleCheckStatus = async () => {
+    try {
+      const endpoint = isCheckedIn ? 'check-out' : 'check-in';
+      // Make sure you send the JWT token in the headers!
+      await axios.post(`http://localhost:5000/api/attendance/${endpoint}`, {}, {
+        headers: { Authorization: `Bearer ${localStorage.getItem('loginToken')}` }
+      });
+      
+      setIsCheckedIn(!isCheckedIn);
+      toast.success(isCheckedIn ? "Checked out!" : "Checked in!");
+    } catch (error) {
+      toast.error("Failed to update status.");
+    }
+  };
+
   // 3. Fetch real data on component mount
   useEffect(() => {
     const fetchEmployees = async () => {
@@ -54,7 +69,7 @@ export default function Home() {
                 <button className="px-4 py-2 rounded-md bg-neutral-800 text-white font-medium text-sm transition-colors">
                   Employees
                 </button>
-                <button className="px-4 py-2 rounded-md text-neutral-400 hover:text-white hover:bg-neutral-800/50 font-medium text-sm transition-colors">
+                <button onClick={toggleCheckStatus} className="px-4 py-2 rounded-md text-neutral-400 hover:text-white hover:bg-neutral-800/50 font-medium text-sm transition-colors">
                   Attendance
                 </button>
                 <button className="px-4 py-2 rounded-md text-neutral-400 hover:text-white hover:bg-neutral-800/50 font-medium text-sm transition-colors">
@@ -126,7 +141,7 @@ export default function Home() {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
           {/* Conditionally render admin features */}
       {user?.role === 'admin' && (
-        <button onClick={navigate('/add')} className='bg-indigo-600 px-4 py-2 font-normal text-white rounded cursor-pointer'>NEW EMPLOYEE (Admin Only)</button>
+        <button onClick={()=>{navigate('/add')}} className='bg-indigo-600 px-4 py-2 font-normal text-white rounded cursor-pointer'>NEW EMPLOYEE (Admin Only)</button>
       )}
           
           <div className="relative w-full sm:w-96">
